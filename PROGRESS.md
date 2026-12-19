@@ -19,3 +19,8 @@
 ## Playable build
 - Added menu animation, audio synthesis and score, lobby, arena selection and voting, match flow, training tools, settings, input testing, chaos panel, player profiles, rewards, history, tutorial and results.
 - Local Chromium smoke test reached a four-fighter match, paused and opened the admin panel without console errors. Inspected title, lobby, maps, HUD and chaos screens. Fixing preview scaling and panel overflow before the broader regression pass.
+
+## Browser verification and refinements
+- Verified the game over a GitHub Pages style subdirectory. Tested persistence, local input, map voting, menus, every training map, pause, chaos, results and 100 restarts with Chromium. Corrected preview transforms, admin sizing and a hit event collision that suppressed impact effects and tutorial progress. All seven tutorial steps passed using keyboard input.
+- Preserved ammunition in thrown or replaced weapons, added constrained launch reactions, weapon-specific pickup effects and additional percussion, synth and impact layers. Fast/slow modifiers use the same fixed physics step.
+- Added an offline HTML packager. Browser policy blocked direct file navigation. Verified the generated document using Playwright with networking disabled instead.
