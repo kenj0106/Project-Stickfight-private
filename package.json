@@ -1,0 +1,17 @@
+{
+  "name": "project-stickfight",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:stress": "node tests/stress.js",
+    "start": "python3 -m http.server 3000 --bind 127.0.0.1",
+    "offline": "node scripts/offline.js",
+    "test:offline": "npm run offline && node tests/offline.cjs",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

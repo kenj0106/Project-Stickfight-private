@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080921">
+  <title>Project Stickfight</title>
+  <link rel="icon" href="./assets/mark.svg">
+  <link rel="preload" href="./assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/game.css">
+</head>
+<body>
+  <main id="stage" aria-label="Project Stickfight">
+    <canvas id="arena" width="1600" height="900" aria-label="Fighting arena"></canvas>
+    <div id="ui"></div>
+    <output id="fps" hidden></output>
+    <output id="toast" role="status"></output>
+  </main>
+  <noscript>Enable JavaScript to play Project Stickfight.</noscript>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
