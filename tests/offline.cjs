@@ -25,8 +25,22 @@ async function run() {
       (await import('stickfight/main.js')).app.game.fighters[0].y,
     ]);
     assert.ok(font && y < 595);
+    const phone = await b.newPage({ isMobile: true, hasTouch: true, viewport: { width: 375, height: 667 } });
+    phone.on('pageerror', (e) => errors.push(e.message.slice(-180)));
+    phone.on('request', (req) => {
+      if (!req.url().startsWith('data:')) errors.push(req.url());
+    });
+    await phone.context().setOffline(true);
+    await phone.setContent(readFileSync('dist/Project-Stickfight.html', 'utf8'));
+    await phone.locator('[data-go=training]').tap({ timeout: 3500 });
+    await phone.getByRole('button', { name: 'P1 Jump' }).tap({ timeout: 3500 });
+    await phone.waitForFunction(
+      async () => (await import('stickfight/main.js')).app.game.fighters[0].y < 595,
+      null,
+      { timeout: 2000 }
+    );
     assert.deepEqual(errors, []);
-    console.log('Offline document passed font, menu, training and jump checks with zero network requests.');
+    console.log('Offline desktop and touch controls passed with zero network requests.');
   } finally {
     await b.close();
   }

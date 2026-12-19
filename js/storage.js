@@ -26,6 +26,7 @@ export const initial = {
   contrast: false,
   large: false,
   labels: true,
+  touch: 'Auto',
   keys: controls,
   admin: 'F2',
   pads: [0, 1, 2, 3],

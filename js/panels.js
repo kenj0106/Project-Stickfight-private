@@ -2,6 +2,7 @@ import { btn, tool, tabs, header, screen, select, row, range, esc } from './comp
 import { powers, globals, events, gravities, speeds } from './chaos.js';
 import { WEAPONS } from './weapons.js';
 import { MAPS } from './maps.js';
+import { clock } from './math.js';
 import { keyName } from './input.js';
 
 const arsenal = WEAPONS.map((w) => [w.id, w.name]);
@@ -121,13 +122,53 @@ export const lessons = [
 export function playHud(a) {
   const g = a.game;
   const lesson = a.lesson;
+  const keys = a.touchPlayers.length
+    ? ['Drag left', 'right', 'Jump', 'Down', 'Attack', 'Dash', 'Item']
+    : a.settings.keys[0].map(keyName);
   const guide =
     lesson >= 0
       ? `<div class="lesson"><span class="eyebrow">${Math.min(lesson + 1, 7)} / 7</span>
-    <b>${lessons[lesson][0]}</b><small>${esc(lessons[lesson][1](a.settings.keys[0].map(keyName)))}</small>
+    <b>${lessons[lesson][0]}</b><small>${esc(lessons[lesson][1](keys))}</small>
     ${btn(lesson === 7 ? 'home' : 'skip', lesson === 7 ? 'Done' : 'Skip', 'option')}</div>`
       : '';
-  return `<div class="tools">${g.training ? tool('lab', 'Training tools', 'target') + tool('restart', 'Reset arena', 'refresh') : ''}
+  const score = a.mobile
+    ? `<div class="scoreboard">
+    <div class="matchTime"><b></b><span>${esc(g.stage.name)}</span></div>
+    <div class="scores">${g.fighters
+      .map(
+        (f) => `<div class="score" style="--player:${f.color}">
+      <strong>P${f.id + 1}${g.rules.mode === 'Teams' ? (f.team ? ' B' : ' A') : ''}</strong><span></span><b></b><small></small><i></i></div>`
+      )
+      .join('')}</div>
+    </div>`
+    : '';
+  return `${score}<div class="tools">${g.training ? tool('lab', 'Training tools', 'target') + tool('restart', 'Reset arena', 'refresh') : ''}
     ${tool('pause', 'Pause • Esc', 'pause')}</div>${guide}
     <div class="inGame"><span>${esc(g.stage.name)}</span> &nbsp; <kbd>Esc</kbd> Pause &nbsp; <kbd>${esc(keyName(a.settings.admin))}</kbd> Chaos</div>`;
+}
+
+// Keep the scoreboard at screen resolution as the camera zooms.
+export function scoreboard(ui, g) {
+  const timer = ui.querySelector('.matchTime b');
+  const cards = [...ui.querySelectorAll('.score')].map((node) => [...node.children]);
+  const set = (el, text) => {
+    if (el.textContent !== text) el.textContent = text;
+  };
+  return () => {
+    set(
+      timer,
+      g.sudden ? 'Sudden death' : clock(g.rules.duration ? Math.ceil(g.rules.duration - g.time) : g.time)
+    );
+    g.fighters.forEach((f, i) => {
+      const [, lives, damage, weapon, bar] = cards[i];
+      set(lives, '♥ ' + (g.training || f.mods.lives ? '∞' : f.stocks));
+      set(damage, f.out ? 'OUT' : f.respawn ? Math.ceil(f.respawn) + 's' : Math.round(f.damage) + '%');
+      set(
+        weapon,
+        f.weapon ? f.weapon.name + ' · ' + (f.mods.ammo || g.effect('infinite') ? '∞' : f.ammo) : 'Unarmed'
+      );
+      const scale = 'scaleX(' + Math.max(0, 1 - f.dodgeCool / 0.84) + ')';
+      if (bar.style.transform !== scale) bar.style.transform = scale;
+    });
+  };
 }

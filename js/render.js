@@ -25,9 +25,20 @@ export class Renderer {
       devicePixelRatio,
       { Low: 0.66, Medium: 1, High: 1.45, Ultra: 2 }[this.settings.quality]
     );
-    const w = Math.min(innerWidth, (innerHeight * 16) / 9);
+    // The title illustration covers a cropped viewport on phones.
+    const width = this.canvas.matches('.mobile[data-view="home"] #arena')
+      ? Math.max(this.canvas.clientWidth, (this.canvas.clientHeight * 16) / 9)
+      : Math.min(innerWidth, (innerHeight * 16) / 9);
+    const w = this.mobile ? this.canvas.clientWidth : width;
+    const h = this.mobile ? this.canvas.clientHeight : (width * 9) / 16;
+    if (!w || !h) return;
+    this.pixelScale = Math.min(w / 1600, h / 900);
+    // Leave room for both thumbs when the single pad overlays the bottom corners.
+    const overlay = this.singlePad && matchMedia('(orientation: landscape)').matches;
+    this.playWidth = this.mobile ? Math.min(2000, (w * (overlay ? 0.61 : 0.94)) / this.pixelScale) : 1510;
+    if (this.canvas.width === Math.round(w * ratio) && this.canvas.height === Math.round(h * ratio)) return;
     this.canvas.width = Math.round(w * ratio);
-    this.canvas.height = Math.round(((w * 9) / 16) * ratio);
+    this.canvas.height = Math.round(h * ratio);
     this.bg = null;
   }
   scene(id, t) {
@@ -36,9 +47,11 @@ export class Renderer {
       this.bg = backdrop(id, Math.min(2560, Math.max(960, this.canvas.width)));
       this.bgId = id;
     }
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.drawImage(this.bg, 0, 0, this.canvas.width, this.canvas.height);
-    c.setTransform(this.canvas.width / 1600, 0, 0, this.canvas.height / 900, 0, 0);
+    const { width, height } = this.canvas;
+    const scale = Math.max(width / 1600, height / 900);
+    // Fill the background, then fit the entire play area without stretching fighters.
+    c.setTransform(scale, 0, 0, scale, width / 2 - scale * 800, height / 2 - scale * 450);
+    c.drawImage(this.bg, 0, 0, 1600, 900);
     c.lineCap = c.lineJoin = 'round';
     if (this.settings.animated && !this.settings.reduced) ambient(c, id, t);
   }
@@ -56,12 +69,18 @@ export class Renderer {
       y2 = Math.max(y2, f.y + 30);
     }
     if (x1 > x2 || g.finished) return;
-    const z = Math.min(g.countdown ? 1 : 1.32, 1510 / (x2 - x1), 682 / (y2 - y1));
+    const limit = this.mobile ? 1.8 : 1.32;
+    const z = Math.min(
+      g.countdown ? 1 : limit,
+      this.playWidth / (x2 - x1),
+      (this.mobile ? 720 : 682) / (y2 - y1)
+    );
     const blend = s.reduced ? 1 : 1 - Math.exp(-(3 + s.camera * 0.09) * dt);
     cam.z = lerp(cam.z, s.reduced ? Math.min(z, 1) : z, z < cam.z ? Math.max(0.18, blend) : blend);
     const tx = clamp((x1 + x2) * 0.5, 800 - 475, 800 + 475);
     const ty = (y1 + y2) * 0.5 + 52 / cam.z;
-    cam.x = clamp(lerp(cam.x, tx, blend), x2 - 800 / cam.z, Math.max(x2 - 800 / cam.z, x1 + 800 / cam.z));
+    const half = (this.playWidth + 90) / (2 * cam.z);
+    cam.x = clamp(lerp(cam.x, tx, blend), x2 - half, Math.max(x2 - half, x1 + half));
     cam.y = clamp(
       lerp(cam.y, lerp(446, ty, 0.68), blend),
       y2 - 305 / cam.z,
@@ -73,6 +92,11 @@ export class Renderer {
       s = this.settings,
       t = g.time;
     this.scene(g.stage.id, t);
+    if (this.mobile) {
+      const { width, height } = this.canvas;
+      const scale = Math.min(width / 1600, height / 900);
+      c.setTransform(scale, 0, 0, scale, width / 2 - 800 * scale, height / 2 - 450 * scale);
+    }
     this.track(g, dt);
     const { x, y, z } = this.camera;
     const shake = s.reduced || !dt || !g.scale ? 0 : g.shake * 0.01 * s.shake * (g.finished ? g.outro : 1);
@@ -134,7 +158,8 @@ export class Renderer {
           (f.role === 'Bot' ? 'CPU ' : 'P') +
           (f.id + 1) +
           (g.rules.mode === 'Teams' ? (f.team ? ' · B' : ' · A') : '');
-        label(c, tag, f.x, top - 12, 21, f.color, 5);
+        const font = this.mobile ? clamp(10 / (z * this.pixelScale), 21, 44) : 21;
+        label(c, tag, f.x, top - font / 2, font, f.color, 5);
         path(c, [f.x - 7, top + 2, f.x + 7, top + 2, f.x, top + 10], f.color);
       }
       if (f.combo >= 2) label(c, f.combo + ' HIT', f.x, top - 40, 21, '#fff', 4);
@@ -163,8 +188,34 @@ export class Renderer {
     }
     this.fx.draw(c);
     c.restore();
-    if (this.fx.flash && !s.flash) box(c, 0, 0, 1600, 900, '#fff2');
-    this.hud(g);
+    if (this.fx.flash && !s.flash) {
+      c.save();
+      c.resetTransform();
+      box(c, 0, 0, this.canvas.width, this.canvas.height, '#fff2');
+      c.restore();
+    }
+    if (!this.mobile) this.hud(g);
+    g.notices.forEach((n, i) =>
+      label(
+        c,
+        n.text,
+        800,
+        (this.mobile ? 55 : 106) + i * (this.mobile ? 47 : 32),
+        this.mobile ? 39 : 25,
+        n.color
+      )
+    );
+    if (g.countdown || (!g.training && g.time < 0.58) || g.finished || !g.scale) {
+      label(
+        c,
+        g.finished ? 'K.O.!' : !g.scale ? 'TIME FROZEN' : g.countdown ? Math.ceil(g.countdown) : 'FIGHT!',
+        800,
+        381,
+        119,
+        '#ffdc21',
+        13
+      );
+    }
   }
   hud(g) {
     const c = this.c,
@@ -222,17 +273,5 @@ export class Renderer {
       '#fff',
       0
     );
-    g.notices.forEach((n, i) => label(c, n.text, 800, 106 + i * 32, 25, n.color));
-    if (g.countdown || (!g.training && g.time < 0.58) || g.finished || !g.scale) {
-      label(
-        c,
-        g.finished ? 'K.O.!' : !g.scale ? 'TIME FROZEN' : g.countdown ? Math.ceil(g.countdown) : 'FIGHT!',
-        800,
-        381,
-        119,
-        '#ffdc21',
-        13
-      );
-    }
   }
 }

@@ -85,12 +85,14 @@ export class Input {
   }
   read(id) {
     const codes = this.settings.keys[id];
-    const test = (set, i) => set.has(codes[i]) || set.has('pad' + id + '-' + i);
+    const pad = 'pad' + id + '-',
+      touch = 'touch' + id + '-';
+    const test = (set, i) => set.has(codes[i]) || set.has(pad + i) || set.has(touch + i);
     const held = (i) => test(this.down, i),
       tap = (i) => test(this.pressed, i);
     const value = {
       move: Number(held(1) || tap(1)) - Number(held(0) || tap(0)),
-      up: held(2),
+      up: held(2) || this.down.has(touch + 7),
       down: held(3),
       jump: tap(2),
       fall: tap(3),
@@ -100,12 +102,14 @@ export class Input {
       dodge: tap(5),
       pick: tap(6),
     };
-    for (let i = 0; i < 7; i++) {
-      const p = 'pad' + id + '-' + i;
-      this.released.delete(codes[i]);
-      this.released.delete(p);
-      this.pressed.delete(codes[i]);
-      this.pressed.delete(p);
+    for (const edges of [this.pressed, this.released]) {
+      if (!edges.size) continue;
+      for (let i = 0; i < codes.length; i++) {
+        edges.delete(codes[i]);
+        edges.delete(pad + i);
+        edges.delete(touch + i);
+      }
+      edges.delete(touch + 7);
     }
     return value;
   }

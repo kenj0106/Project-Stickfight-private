@@ -1,10 +1,12 @@
 # Project Stickfight
 
-An original local platform fighter for 1–4 people on one desktop. Fill open slots with bots, spectate a CPU match, or train against a dummy. No accounts, remote services or runtime packages are required.
+An original local platform fighter for phones, tablets and desktop browsers. Up to four people can play on one device. Fill open slots with bots, spectate a CPU match, or train against a dummy. No accounts, remote services or runtime packages are required.
 
 ![Project Stickfight title screen with the four fighters](docs/title.png)
 
 ## Play
+
+[Play Project Stickfight](https://kenj0106.github.io/Project-Stickfight-private/) in a current browser. On a phone, start with **How to play** for a guided touch tutorial. Rotate to landscape for a wider arena.
 
 **Portable edition** — Open the generated **Project-Stickfight.html** in a current desktop browser. Everything is embedded. To build it from this checkout with Node 20 or newer, run `npm run offline`. The result is in `dist/`. No installation step is needed for this command.
 
@@ -19,7 +21,7 @@ Visit <http://127.0.0.1:3000/>. On Windows, `py -m http.server 3000 --bind 127.0
 1. Select **Play** for one human against a bot or **Local multiplayer** for two humans. Pick **2v2** or **Free for all** to open all four slots. Each slot can use a human or bot. Free for all also accepts empty slots.
 2. In **Custom match**, set lives, time limit, weapons, physics, hazards, friendly fire and optional modifiers. Bot difficulty and team assignment are on the fighter cards.
 3. Choose an arena or roll a random one. With multiple humans, **Map vote** lets each person choose once. The most votes win, with random resolution of ties.
-4. Select **Fight!** and wait for the countdown. Sound starts after a click or keypress. The speaker and fullscreen buttons are in the top right of the main menu.
+4. Select **Fight!** and wait for the countdown. Sound starts after a tap, click or keypress. The speaker and fullscreen buttons are in the top right of the main menu.
 
 For a guided first game choose **How to play**. **Training** has unlimited lives. The target button opens the dummy, weapon, percentage, arena and hitbox tools. The circular arrow resets practice immediately.
 
@@ -30,6 +32,16 @@ Hit opponents to raise their damage. Higher damage means greater launch speed. C
 The last surviving fighter or team wins. At time, remaining lives win, followed by lower total rounded damage. Tied contenders enter sudden death with one life at 180% and no new weapon drops. Simultaneous final KOs trigger a replay between those eliminated together. A recent attacker gets credit for a fall within seven seconds.
 
 ## Controls
+
+### Touchscreens
+
+- Drag the stick left or right to run. Aim up or diagonally with the stick. Pull down to drop through thin platforms or fall faster.
+- Tap **Jump** once to jump and again in the air to double jump. Tap **Dash** while moving to dash or while stationary to dodge.
+- Tap **Attack** for a quick hit, hold and release for a charged strike, or hold to fire a ranged weapon. Tap **Item** to pick up, swap or throw a weapon.
+- The heart shows remaining lives. The colored bar under each player refills as their dodge recovers. Tap the pause icon to open the menu.
+- Under **Controls → Touch controls**, **Auto** assigns the first two human slots on a touchscreen. Choose **One player**, **Two players** or **Off** to override it. Extra humans need a keyboard or gamepad. In **Local multiplayer**, the two sets of controls sit side by side in landscape and stack in portrait.
+
+### Keyboard and gamepads
 
 | Action | P1 Yellow | P2 Blue | P3 Orange | P4 Green | P4 compact |
 |---|---|---|---|---|---|
@@ -46,7 +58,7 @@ The last surviving fighter or team wins. At time, remaining lives win, followed 
 - **Item** picks up a nearby drop, swaps weapons, or throws your weapon when no drop is in reach. Empty hands collect automatically by default. Discarded weapons keep their remaining ammo. Unused drops disappear after 15 seconds.
 - **Esc** pauses, resumes or goes back. **F2** opens Chaos mode. Both menus also have clickable controls. Arrow keys and Enter navigate the main menu. Use Tab to move past a select or slider.
 - **Controls** lets you rebind each action and the admin key. Conflicts are flagged. **No numpad layout** resets all bindings and uses the compact last column for P4. **Test keyboard** shows simultaneous key presses. Bindings use physical keyboard positions. Some keyboards cannot report certain key combinations. Rebind or use controllers if keys go missing.
-- **Gamepads** use standard browser mappings. Assign each pad to a slot under Controls. Use the D-pad or left stick for directions, A to jump, X or right trigger to attack, B or right bumper to dodge, and Y or left bumper for items. Press a controller button to make it visible to the browser. A keyboard or mouse is still used for menus.
+- **Gamepads** use standard browser mappings. Assign each pad to a slot under Controls. Use the D-pad or left stick for directions, A to jump, X or right trigger to attack, B or right bumper to dodge, and Y or left bumper for items. Press a controller button to make it visible to the browser. Use touch, a keyboard or a mouse for menus.
 
 ## What's included
 
@@ -71,7 +83,7 @@ The root is deployable as-is. Sources and assets use relative URLs and the repos
 
 ## Development and checks
 
-The game uses ES modules, Canvas 2D and Web Audio. A modern desktop browser is required. No build is necessary for HTTP or Pages. For development tests use Node 20+.
+The game uses ES modules, Canvas 2D and Web Audio. Use a current browser with Pointer Events for touch play. No build is necessary for HTTP or Pages. For development tests use Node 20+.
 
 ```sh
 npm test
@@ -79,6 +91,7 @@ npm run test:stress
 npm ci
 npx playwright install chromium
 npm run test:browser
+npm run test:mobile
 npm run test:offline
 ```
 
@@ -86,13 +99,13 @@ The Node tests use only built-in modules. Browser tests use Playwright as a deve
 
 | Change | Files |
 |---|---|
-| Main loop, screens and input | `js/main.js`, `js/navigation.js`, `js/input.js`, `js/screens.js`, `js/preferences.js`, `js/panels.js` |
+| Main loop, screens and input | `js/main.js`, `js/navigation.js`, `js/input.js`, `js/touch.js`, `js/screens.js`, `js/preferences.js`, `js/panels.js` |
 | Simulation and balance | `js/game.js`, `js/player.js`, `js/combat.js`, `js/weapons.js`, `js/bots.js`, `js/maps.js` |
-| Art and sound | `js/title.js`, `js/scenery.js`, `js/actors.js`, `js/rig.js`, `js/effects.js`, `js/render.js`, `js/audio.js`, `css/game.css` |
+| Art and sound | `js/title.js`, `js/scenery.js`, `js/actors.js`, `js/rig.js`, `js/effects.js`, `js/render.js`, `js/audio.js`, `css/game.css`, `css/mobile.css` |
 | Local modifiers and saves | `js/chaos.js`, `js/storage.js` |
 
 ## Limits
 
-This is local multiplayer. There is no matchmaking, network play or touchscreen control scheme. Gamepad availability, fullscreen and storage depend on the browser, device, frame permissions and privacy settings. File-based storage may behave differently from HTTP. The simulation caps catch-up after a long frame. Lower graphics quality and particles on slower hardware. Extreme gravity, size and weapon combinations deliberately make fair play and reliable bot recovery difficult.
+This is local multiplayer. There is no matchmaking or network play. Shared touch play needs a screen that supports simultaneous contacts. Gamepad availability, fullscreen and storage depend on the browser, device, frame permissions and privacy settings. File-based storage may behave differently from HTTP. The simulation caps catch-up after a long frame. Lower graphics quality and particles on slower hardware. Extreme gravity, size and weapon combinations deliberately make fair play and reliable bot recovery difficult.
 
 See [test evidence](docs/QA.md), [asset credits](LICENSES.md) and [development notes](PROGRESS.md).

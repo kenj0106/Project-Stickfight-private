@@ -1,0 +1,916 @@
+/* Keep the desktop stage fixed. Smaller screens use viewport pixels and scrollable menus. */
+html {
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+button,
+select,
+label {
+  touch-action: manipulation;
+}
+.touchSettings {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.touchSettings .row {
+  flex: none;
+}
+.touchSettings .hint {
+  font-size: 17px;
+}
+[data-view='controls'] .screen {
+  gap: 13px;
+}
+.touchReady {
+  font-weight: 800;
+  color: var(--player);
+}
+#pads:empty {
+  display: none;
+}
+#stage.mobile {
+  --top: env(safe-area-inset-top, 0px);
+  --left: env(safe-area-inset-left, 0px);
+  --right: env(safe-area-inset-right, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --gutter: clamp(12px, 3vw, 38px);
+  inset: 0;
+  transform: none;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  background: #090a21;
+  font-size: 16px;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile #arena {
+  object-fit: cover;
+}
+.mobile .screen,
+.mobile .cover {
+  padding: calc(12px + var(--top)) calc(var(--gutter) + var(--right)) calc(14px + var(--bottom))
+    calc(var(--gutter) + var(--left));
+  gap: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mobile :is(.screen, .cover) > * {
+  flex-shrink: 0;
+}
+.mobile :is(.flex, .bar, .stack, .row, .tabs, .grid) {
+  gap: 8px;
+}
+.mobile :is(.flex, .bar, .tabs) {
+  flex-wrap: wrap;
+}
+.mobile :is(.flex, .grid, .stack, .bar) > * {
+  min-width: 0;
+}
+.mobile .cover {
+  justify-content: flex-start;
+}
+.mobile .cover > .card {
+  margin: auto;
+}
+.mobile .screen header {
+  height: auto;
+}
+.mobile .headerTitle {
+  margin: 0;
+}
+.mobile .headerTitle .eyebrow {
+  margin: 0 0 3px 2px;
+}
+.mobile .eyebrow {
+  font-size: 12px;
+  letter-spacing: 1.6px;
+}
+.mobile h1 {
+  font-size: clamp(29px, 5vw, 46px);
+  overflow-wrap: anywhere;
+}
+.mobile h2 {
+  font-size: 25px;
+}
+.mobile h3 {
+  font-size: 20px;
+}
+.mobile :is(.hint, small, .award span) {
+  font-size: 14px;
+}
+.mobile button {
+  min-height: 42px;
+  padding: 7px 11px;
+  font-size: 15px;
+  gap: 6px;
+}
+.mobile .icon {
+  height: 44px;
+  width: 44px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 20px;
+}
+.mobile .tab {
+  font-size: 18px;
+  padding: 7px 10px;
+}
+.mobile .tabs {
+  gap: 3px;
+}
+.mobile .primary {
+  font-size: 22px;
+  padding: 9px 16px;
+}
+.mobile .card {
+  padding: 13px;
+  border-radius: 15px;
+  max-width: 100%;
+}
+.mobile .dialog button {
+  height: 46px;
+}
+.mobile .dialog h1 {
+  margin-bottom: 4px;
+}
+.mobile :is(label.row, .field) {
+  font-size: 16px;
+  min-height: 42px;
+  height: auto;
+}
+.mobile :is(input, select) {
+  font-size: 16px;
+  max-width: 100%;
+}
+.mobile :is(select, input[type='text'], input[type='number']) {
+  padding: 6px;
+  min-height: 42px;
+}
+.mobile input[type='text'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.mobile input[type='range'] {
+  width: min(30vw, 150px);
+  margin: 0;
+  height: 36px;
+}
+.mobile .row > .flex {
+  flex-wrap: nowrap;
+  gap: 3px;
+}
+.mobile .value {
+  min-width: 47px;
+}
+.mobile .prefs .row {
+  min-height: 52px;
+}
+.mobile .screen footer {
+  min-height: 44px;
+}
+.mobile :is([data-portrait], .portrait canvas) {
+  width: auto;
+  height: 90px;
+}
+.mobile .fighters {
+  height: auto;
+}
+.mobile .slot {
+  gap: 6px;
+  padding: 9px;
+}
+.mobile :is(.slot h3, .slot .display) {
+  font-size: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.mobile .state {
+  font-size: 12px;
+  letter-spacing: 1px;
+  gap: 2px;
+}
+.mobile .portrait,
+.mobile .portrait canvas {
+  height: clamp(54px, 10vh, 115px);
+}
+.mobile .join {
+  height: 54px;
+  width: 54px;
+  font-size: 34px;
+}
+.mobile .binds {
+  gap: 3px;
+  min-height: 42px;
+  font-size: 14px;
+}
+.mobile kbd {
+  font-size: 13px;
+  min-height: 22px;
+  min-width: 20px;
+  padding: 2px;
+}
+.mobile .stageTile {
+  padding: 0 0 9px;
+  border-radius: 12px;
+  border-width: 2px;
+}
+.mobile .stageTile img {
+  height: clamp(60px, 12vh, 140px);
+  margin-bottom: 6px;
+}
+.mobile .stageTile :is(.bar, small) {
+  margin: 3px 7px 0;
+  gap: 0;
+}
+.mobile .stageTile .bar {
+  flex-wrap: nowrap;
+}
+.mobile .stageTile h3 {
+  font-size: 18px;
+}
+.mobile .stageTile small {
+  font-size: 13px;
+}
+.mobile .stageTile:is(:hover, .selected) {
+  transform: none;
+}
+.mobile .maps {
+  gap: 12px;
+}
+.mobile :is([data-field^='admin'], .row select) {
+  max-width: 58%;
+}
+.mobile .adminBody {
+  flex: auto;
+}
+.mobile .adminBody .option {
+  height: auto;
+  min-height: 42px;
+  padding: 7px;
+}
+.mobile .effects {
+  height: auto;
+  font-size: 15px;
+}
+.mobile .chaosEvents {
+  margin: 8px 0;
+}
+.mobile :is(.keys, .standings, .scroll) {
+  overflow: auto;
+}
+.mobile .keys {
+  padding: 5px;
+}
+.mobile table {
+  font-size: 16px;
+  white-space: nowrap;
+}
+.mobile :is(td, th) {
+  font-size: 15px;
+  padding: 6px;
+}
+.mobile .keys :is(button, select) {
+  min-width: 68px;
+  width: auto;
+}
+.mobile .touchSettings {
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+}
+.mobile .touchSettings .hint {
+  font-size: 15px;
+}
+.mobile .testKeys {
+  font-size: 15px;
+  grid-template-columns: 1fr;
+}
+.mobile #toast {
+  width: max-content;
+  white-space: normal;
+  max-width: 90%;
+  padding: 10px 16px;
+}
+.mobile #fps {
+  left: calc(4px + var(--left));
+  top: calc(58px + var(--top));
+  font-size: 12px;
+  padding: 4px;
+}
+@media (max-width: 680px) {
+  .mobile .four,
+  .mobile .chaosEvents {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mobile :is(.screen, .adminBody) > .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mobile .screen footer .flex {
+    gap: 5px;
+  }
+  .mobile .screen footer button:not(.primary) {
+    padding: 7px;
+    font-size: 14px;
+  }
+  .mobile footer button:not(.primary) svg {
+    display: none;
+  }
+  .mobile .screen footer .flex:last-child {
+    margin-left: auto;
+  }
+  .mobile .row em {
+    margin-left: auto;
+  }
+  .mobile .tab {
+    font-size: 17px;
+    padding: 6px 8px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .mobile :is(.screen, .cover) {
+    padding-block: calc(var(--top) + 7px) calc(var(--bottom) + 10px);
+    gap: 9px;
+  }
+  .mobile h1 {
+    font-size: 30px;
+  }
+  .mobile .headerTitle .eyebrow {
+    display: none;
+  }
+  .mobile .slot {
+    padding: 6px;
+    gap: 4px;
+  }
+  .mobile .portrait,
+  .mobile .portrait canvas {
+    height: 52px;
+  }
+  .mobile .stageTile img {
+    height: 48px;
+  }
+  .mobile .stageTile {
+    padding-bottom: 4px;
+  }
+  .mobile .stageTile small {
+    font-size: 12px;
+  }
+  .mobile .dialog {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .mobile .dialog :is(h1, .eyebrow, [data-go='resume']) {
+    grid-column: 1/-1;
+  }
+  .mobile .dialog .eyebrow {
+    display: none;
+  }
+}
+
+/* Title artwork and menu */
+.mobile .tools {
+  top: calc(var(--top) + 8px);
+  right: calc(var(--right) + 12px);
+  gap: 6px;
+}
+.mobile .home {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  background: linear-gradient(90deg, #070923cf, transparent 60%);
+}
+.mobile .titleMenu {
+  position: static;
+  width: min(42vw, 425px);
+  margin-left: 2vw;
+}
+.mobile .logo {
+  margin: 0 0 clamp(22px, 5vh, 42px) 4%;
+  font-size: min(8.2vw, 13vh, 83px);
+}
+.mobile .logo .name {
+  font-size: 1em;
+  letter-spacing: -0.018em;
+  -webkit-text-stroke: 0.056em #07081e;
+  text-shadow:
+    0 0.065em #9595c1,
+    0 0.11em #07081e,
+    0.04em 0.13em #07081e;
+}
+.mobile .logo .name em {
+  text-shadow:
+    0 0.065em #ed8011,
+    0 0.11em #07081e,
+    0.04em 0.13em #07081e;
+}
+.mobile .logo .project {
+  font-size: 0.32em;
+  letter-spacing: 0.32em;
+  gap: 6px;
+}
+.mobile .project::before,
+.mobile .project::after {
+  width: 1.6em;
+  height: 0.64em;
+  background-size: 100%;
+}
+.mobile .project::after {
+  margin-left: -5px;
+}
+.mobile .logo::after {
+  height: 0.13em;
+  bottom: -0.28em;
+  left: -0.1em;
+}
+.mobile .homeStack {
+  width: 100%;
+  margin: 0;
+  gap: clamp(7px, 1.6vh, 15px);
+}
+.mobile .menuBtn {
+  height: clamp(42px, 11vh, 68px);
+  padding: 0 6%;
+  font-size: clamp(20px, 3.2vw, 29px);
+  gap: 12px;
+  border-radius: 10px;
+}
+.mobile .menuBtn.primary {
+  height: clamp(46px, 13vh, 78px);
+  font-size: clamp(26px, 4vw, 38px);
+  box-shadow: 0 4px #e38a0c;
+}
+.mobile .menuBtn .symbol {
+  height: 1.05em;
+  width: 1.05em;
+}
+.mobile .menuBtn .chev {
+  height: 20px;
+  width: 20px;
+}
+.mobile .menuBtn:hover {
+  transform: skew(-9deg);
+}
+.mobile .homeLinks {
+  width: 100%;
+  padding: clamp(5px, 2vh, 15px) 0 0;
+  gap: 0 6px;
+}
+.mobile .homeLinks button {
+  font-size: clamp(16px, 2.2vw, 22px);
+  letter-spacing: 0.45px;
+  padding: 3px 2px;
+}
+.mobile .homeLinks svg {
+  width: 1.14em;
+}
+.mobile .foot {
+  left: auto;
+  right: calc(12px + var(--right));
+  bottom: calc(8px + var(--bottom));
+  width: auto;
+}
+.mobile .foot > .flex:first-child,
+.mobile .version {
+  display: none;
+}
+.mobile .foot button {
+  background: #0e0f2bdd;
+  border: 1px solid #fff4;
+  color: var(--yellow);
+}
+@media (max-aspect-ratio: 6/5) {
+  .mobile[data-view='home'] {
+    --art: min(49vh, 101vw);
+  }
+  .mobile[data-view='home'] #arena {
+    height: var(--art);
+    object-position: 94% center;
+  }
+  .mobile .home {
+    justify-content: flex-start;
+    align-items: center;
+    background: linear-gradient(transparent calc(var(--art) * 0.52), #090a21 var(--art), #10112c);
+  }
+  .mobile .titleMenu {
+    margin: calc(var(--art) * 0.7) 0 0;
+    width: min(84vw, 420px);
+    text-align: center;
+  }
+  .mobile .logo {
+    font-size: min(16vw, 83px);
+    margin: 0 0 0.58em;
+  }
+  .mobile .menuBtn {
+    height: clamp(46px, 6.4vh, 64px);
+    font-size: clamp(20px, 5.8vw, 25px);
+  }
+  .mobile .menuBtn.primary {
+    height: clamp(52px, 7.5vh, 74px);
+    font-size: 32px;
+  }
+  .mobile .homeStack {
+    gap: 10px;
+  }
+  .mobile .homeLinks button {
+    font-size: clamp(17px, 4.7vw, 21px);
+  }
+  .mobile .foot {
+    position: static;
+  }
+}
+.mobile:is([data-view='maps'], [data-view='lobby']) footer {
+  position: sticky;
+  bottom: calc(-14px - var(--bottom));
+  background: #0e0f2bf7;
+  z-index: 2;
+  padding: 8px var(--gutter) calc(12px + var(--bottom));
+  margin-inline: calc(-1 * var(--gutter));
+  margin-bottom: calc(-14px - var(--bottom));
+  border-top: 1px solid #ffffff21;
+}
+@media (max-width: 680px) {
+  .mobile[data-view='lobby'] footer .flex:first-child {
+    width: 100%;
+  }
+  .mobile[data-view='lobby'] footer .flex:first-child button {
+    flex: 1;
+  }
+  .mobile[data-view='lobby'] footer .flex:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .mobile[data-view='maps'] .stageTile img {
+    height: clamp(55px, 9vh, 100px);
+  }
+  .mobile[data-view='maps'] footer {
+    gap: 5px;
+  }
+  .mobile[data-view='maps'] footer button {
+    padding-inline: 9px;
+  }
+  .mobile[data-view='maps'] footer svg {
+    display: none;
+  }
+}
+
+/* The HUD and controls flank the arena in portrait. The camera sizes itself to the remaining space. */
+.mobile[data-view='fight'] {
+  display: flex;
+  flex-direction: column;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+  touch-action: none;
+  -webkit-touch-callout: none;
+  background: linear-gradient(#0a0b26 60%, #191b3c);
+}
+.mobile[data-view='fight'] #ui {
+  display: contents;
+}
+.mobile[data-view='fight'] #arena {
+  position: relative;
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  object-fit: fill;
+  order: 2;
+}
+.mobile .inGame {
+  display: none;
+}
+.mobile[data-view='fight'] .tools {
+  top: calc(var(--top) + 4px);
+  right: calc(var(--right) + 7px);
+  gap: 4px;
+}
+.mobile .lesson {
+  position: static;
+  transform: none;
+  white-space: normal;
+  gap: 3px 9px;
+  padding: 6px 10px;
+  border-radius: 0;
+  border: 0;
+  background: #22244a;
+  order: 1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+}
+.mobile .lesson small {
+  grid-column: 1/3;
+}
+.mobile .lesson button {
+  grid-column: 3;
+  grid-row: 1/3;
+}
+.mobile .lesson b {
+  color: var(--yellow);
+}
+.scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 58px 5px 8px;
+  min-height: 52px;
+}
+.matchTime {
+  text-align: center;
+  flex: none;
+}
+.matchTime b {
+  display: block;
+  font: 800 22px/1 Condensed;
+  color: var(--yellow);
+  text-transform: uppercase;
+}
+.matchTime span {
+  font-size: 13px;
+  color: var(--sub);
+}
+.scores {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+}
+.score {
+  min-width: 0;
+  flex: 1;
+  max-width: 192px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1px 6px;
+  font: 800 15px/1.1 Barlow;
+  color: var(--player);
+  background: #202245;
+  position: relative;
+  padding: 4px 8px 6px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.score b {
+  grid-column: 3;
+  grid-row: 1/3;
+  font: 800 24px Condensed;
+  color: white;
+}
+.mobile .score small {
+  color: #eeeefe;
+  font: 600 12px/1.1 Barlow;
+  grid-column: 1/3;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.score span {
+  white-space: nowrap;
+}
+.score i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+}
+.largeHud .score b {
+  font-size: 28px;
+}
+@media (orientation: landscape) {
+  [data-view='fight']:has([data-go='lab']) .scoreboard {
+    padding-right: 154px;
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  .matchTime span {
+    display: none;
+  }
+  .scoreboard {
+    gap: 4px;
+  }
+  .score {
+    padding-inline: 4px;
+    gap: 2px;
+    font-size: 13px;
+  }
+  .score b {
+    font-size: 20px;
+  }
+  .scores {
+    gap: 3px;
+  }
+}
+@media (orientation: portrait) {
+  .mobile .scoreboard {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 6px 8px 9px;
+  }
+  .matchTime {
+    display: flex;
+    height: 40px;
+    align-items: center;
+    gap: 12px;
+    padding-left: 6px;
+  }
+  .matchTime b {
+    font-size: 26px;
+  }
+  .matchTime span {
+    font: 800 18px Condensed;
+    text-transform: uppercase;
+  }
+  .scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .score {
+    max-width: none;
+    padding: 6px 10px 9px;
+  }
+  .mobile .score small {
+    font-size: 13px;
+  }
+  .score b {
+    font-size: 26px;
+  }
+}
+
+/* Pointer capture allows movement outside the joystick while holding other buttons. */
+#pads {
+  order: 3;
+  display: flex;
+  pointer-events: none;
+  flex: none;
+  --unit: clamp(48px, min(16vw, 9vh), 85px);
+}
+.pad {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--unit) * 0.46) clamp(16px, 6vw, 56px);
+  background:
+    radial-gradient(ellipse at 8% 90%, #39365c77, transparent 45%), linear-gradient(120deg, #1a1b3c, #0d0f2c);
+  border-top: 1px solid #ffffff25;
+}
+.stick,
+.mobile .padButton {
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #ffffff66;
+  background: #181938df;
+  box-shadow:
+    0 4px 0 #05061e99,
+    inset 0 2px 0 #ffffff29;
+}
+.stick {
+  height: calc(var(--unit) * 2.04);
+  aspect-ratio: 1;
+  position: relative;
+}
+.stick svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  color: #d8dbff;
+}
+.stick b {
+  font: 800 calc(0.31 * var(--unit)) Condensed;
+  display: grid;
+  place-items: center;
+  width: 43%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--player);
+  background: linear-gradient(#484b78, #292a52);
+  border: 2px solid #8e90bc;
+  box-shadow: 0 4px 8px #040620aa;
+}
+.stick.held b {
+  border-color: var(--player);
+}
+.padActions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: calc(0.14 * var(--unit));
+  align-items: center;
+  justify-items: center;
+  transform: rotate(-10deg);
+}
+.mobile .padButton {
+  transform: rotate(10deg);
+  width: var(--unit);
+  height: var(--unit);
+  min-height: 0;
+  gap: 0;
+  align-content: center;
+  background: #383b65e6;
+  color: #fff;
+  font: 800 clamp(11px, calc(var(--unit) * 0.22), 18px)/1 Condensed;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.padButton svg {
+  width: calc(0.39 * var(--unit));
+  height: calc(0.39 * var(--unit));
+  margin-bottom: 2px;
+}
+.mobile .padButton[data-action='2'] {
+  background: #1982d2e6;
+  border-color: #71daff;
+}
+.mobile .padButton[data-action='4'] {
+  background: #ffd729ed;
+  color: #12102d;
+  border-color: #fff39b;
+  scale: 1.1;
+}
+.padButton[data-action='4'] svg {
+  fill: currentColor;
+}
+.mobile .padButton.held {
+  background: #fff;
+  color: #12102d;
+  scale: 0.94;
+  box-shadow: 0 0 16px #fff9;
+}
+#pads.dual {
+  --unit: clamp(42px, min(12vw, 6.8vh), 68px);
+}
+.dual .pad {
+  padding-block: calc(var(--unit) * 0.25);
+  border-color: var(--player);
+}
+@media (orientation: portrait) {
+  #pads.dual {
+    flex-direction: column;
+  }
+}
+@media (orientation: landscape) {
+  #pads {
+    --unit: clamp(44px, min(8vw, 15vh), 84px);
+    position: absolute;
+    inset: auto var(--right) calc(var(--bottom) + max(15px, 3.5vh)) var(--left);
+    z-index: 3;
+  }
+  .pad {
+    background: none;
+    border: 0;
+    padding: 0 clamp(14px, 4vw, 64px);
+  }
+  .stick {
+    background: #11133499;
+  }
+  #pads.dual {
+    position: relative;
+    inset: auto;
+    --unit: clamp(42px, min(7.6vw, 11.4vh), 68px);
+  }
+  .dual .pad {
+    padding-inline: clamp(10px, 3.5vw, 56px);
+    border-top: 2px solid var(--player);
+    background: #151638;
+  }
+  .dual .pad + .pad {
+    border-left: 1px solid #ffffff33;
+  }
+}
+@media (orientation: portrait) and (max-height: 710px) {
+  .mobile .foot {
+    position: absolute;
+    top: calc(var(--top) + 8px);
+    left: calc(var(--left) + 12px);
+    bottom: auto;
+    right: auto;
+  }
+  .mobile .titleMenu {
+    margin-top: calc(var(--art) * 0.64);
+  }
+  .mobile .homeLinks {
+    padding-top: 6px;
+  }
+}
+@media (orientation: landscape) and (max-width: 555px) {
+  .scores {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scoreboard .score {
+    padding-block: 2px 4px;
+  }
+  .mobile .menuBtn {
+    font-size: 17px;
+  }
+  .mobile .homeLinks button {
+    font-size: 14px;
+  }
+}

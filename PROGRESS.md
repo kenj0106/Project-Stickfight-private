@@ -29,3 +29,7 @@
 - Integrated the new upstream README commit from the access-test branch into the game branch. Replaced its description prompt with play, controls, deployment and development instructions. Preserved the original connection test.
 - Completed 50 simulation tests, 60 seeded chaos sessions, browser and offline tests. Two 20-second chaotic four-bot headless samples averaged 59.9 and 59.6 FPS. See docs/QA.md for measurements and limits.
 - Added guides for Chaos mode, all weapons, Pages publication and asset licenses. The portable edition is reproducible with `npm run offline`. Publishing Pages remains an owner decision.
+
+## Mobile support
+- Added portrait and landscape layouts, camera framing, touch controls for up to two human slots, a mobile scoreboard and touch instructions in the tutorial. The Controls menu saves touch preferences locally.
+- Added a Chromium touch suite for mobile play and packaged the new stylesheet and input module in the portable edition.

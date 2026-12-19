@@ -1,29 +1,8 @@
 // Static project-site smoke test. Runs over HTTP at a non-root path without an external server.
 const { chromium } = require('playwright');
-const { createServer } = require('node:http');
 const fs = require('node:fs');
-const path = require('node:path');
 const assert = require('node:assert/strict');
-const root = path.resolve(__dirname, '..');
-const prefix = '/Project-Stickfight-private/';
-const mime = {
-  html: 'text/html',
-  js: 'text/javascript',
-  css: 'text/css',
-  woff2: 'font/woff2',
-  svg: 'image/svg+xml',
-};
-const server = createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost').pathname;
-  const file = path.resolve(root, url.slice(prefix.length) || 'index.html');
-  const type = mime[file.split('.').pop()];
-  if (!url.startsWith(prefix) || !file.startsWith(root + path.sep) || !type || !fs.existsSync(file)) {
-    res.writeHead(404).end();
-    return;
-  }
-  res.writeHead(200, { 'Content-Type': type });
-  fs.createReadStream(file).pipe(res);
-});
+const { server, prefix } = require('./site.cjs');
 async function run() {
   const binary =
     process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);

@@ -9,6 +9,7 @@
     "start": "python3 -m http.server 3000 --bind 127.0.0.1",
     "offline": "node scripts/offline.js",
     "test:offline": "npm run offline && node tests/offline.cjs",
+    "test:mobile": "node tests/mobile.cjs",
     "test:browser": "node tests/browser.cjs"
   },
   "devDependencies": {

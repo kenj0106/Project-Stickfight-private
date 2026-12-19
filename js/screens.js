@@ -59,6 +59,7 @@ function slotCard(a, p) {
     empty = p.role === 'Empty',
     duel = a.rules.mode === 'Duel';
   const team = a.rules.mode === 'Teams';
+  const pad = a.touchPlayers.includes(p);
   const binds = a.settings.keys[i].map(keyName);
   const locked = duel && i > 1;
   return `<article class="slot card stack ${empty ? 'empty' : ''}" style="--player:${COLORS[i]}">
@@ -68,7 +69,9 @@ function slotCard(a, p) {
     ${locked ? btn('join:' + i, 'Add player', 'option') : select('slot.' + i + '.role', duel || team ? ['Human', 'Bot'] : ['Human', 'Bot', 'Empty'], p.role, 'Player ' + (i + 1) + ' type')}
     ${
       human
-        ? `<div class="binds">${binds.map((k) => '<kbd>' + esc(k) + '</kbd>').join('')}</div>`
+        ? pad
+          ? '<div class="binds touchReady">Touch controls</div>'
+          : `<div class="binds">${binds.map((k) => '<kbd>' + esc(k) + '</kbd>').join('')}</div>`
         : p.role === 'Bot'
           ? select(
               'slot.' + i + '.level',

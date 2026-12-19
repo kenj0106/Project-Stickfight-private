@@ -1,4 +1,9 @@
 const paths = {
+  jump: '<path stroke-width="3" d="m4 12 8-8 8 8M12 5v15"/>',
+  dash: '<path stroke-width="3" d="m4 5 7 7-7 7m9-14 7 7-7 7"/>',
+  item: '<path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/>',
+  padArrows:
+    '<path stroke-width="0.6" d="m10 3 2-1.5L14 3m7 7 1.5 2-1.5 2M10 21l2 1.5 2-1.5M3 10l-1.5 2L3 14"/>',
   play: '<path fill="currentColor" stroke-width="1.5" d="M5 3 21 12 5 21Z"/>',
   users:
     '<circle cx="8" cy="7" r="3.6"/><path d="M1 21v-2a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v2m1-17a3.6 3.6 0 0 1 0 7m2 3q5 1 5 7"/>',

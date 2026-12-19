@@ -74,6 +74,8 @@ export function controls(a) {
     );
   const n = pads();
   return screen(`${header('Controls', 'Input setup', btn('tester', 'Test keyboard', '', 'keys'))}
+    <div class="touchSettings">${row('Touch controls', select('pref.touch', ['Auto', 'One player', 'Two players', 'Off'], s.touch, 'Touch controls'))}
+    <p class="hint">Drag to move and aim. Pull down to drop. Tap Jump twice for a double jump. Hold Attack to charge. Item picks up or throws. Auto gives the first two humans touch controls on touchscreens.</p></div>
     <div class="card keys"><table><thead><tr><th>Action</th>${COLORS.map((color, i) => `<th style="color:${color}">Player ${i + 1}</th>`).join('')}</tr></thead>
     <tbody>${actions.map((action, k) => `<tr><td>${action}</td>${s.keys.map((codes, id) => '<td>' + key(id, k, codes[k]) + '</td>').join('')}</tr>`).join('')}
     <tr><td>Gamepad</td>${s.pads

@@ -12,14 +12,14 @@ const licenses = readdirSync('assets/fonts')
   .filter((n) => n.endsWith('.txt'))
   .map((file) => read('assets/fonts/' + file))
   .join('\n');
-const style = read('css/game.css').replace(
+const style = (read('css/game.css') + '\n' + read('css/mobile.css')).replace(
   /url\(['"]?\.\.\/(assets\/fonts\/[\w.-]+)['"]?\)/g,
   (_, file) => 'url(' + data('font/woff2', readFileSync(file)) + ')'
 );
 const html = read('index.html')
   .replace('./assets/mark.svg', data('image/svg+xml', readFileSync('assets/mark.svg')))
   .replace(/<link rel="preload"[^>]+>/, '')
-  .replace(/<link rel="stylesheet"[^>]+>/, () => '<style>' + style + '</style>')
+  .replace(/(?:<link rel="stylesheet"[^>]+>\s*)+/, () => '<style>' + style + '</style>')
   .replace(
     /<script type="module"[^>]+><\/script>/,
     () => `

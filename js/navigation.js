@@ -200,8 +200,8 @@ export function navigate(a, action) {
       const request = document.fullscreenElement
         ? document.exitFullscreen?.()
         : document.documentElement.requestFullscreen?.();
-      if (request) request.catch(() => a.toast('Fullscreen unavailable • try F11'));
-      else a.toast('Fullscreen unavailable • try F11');
+      if (request) request.catch(() => a.toast('Fullscreen unavailable in this browser'));
+      else a.toast('Fullscreen unavailable in this browser');
       break;
     }
     case 'soundTest':
@@ -213,6 +213,7 @@ export function navigate(a, action) {
       break;
     case 'resetKeys':
     case 'compact':
+      if (go === 'resetKeys') s.touch = initial.touch;
       s.keys = structuredClone(controls);
       if (go === 'compact') s.keys[3] = [...compact];
       s.admin = 'F2';
@@ -248,6 +249,7 @@ export function field(a, el) {
       s[key] = converted(s[key]);
       a.store();
       if (key === 'quality') a.renderer.resize();
+      if (key === 'touch') a.render();
       break;
     case 'rule':
       if (key === 'mode') mode(a, v);

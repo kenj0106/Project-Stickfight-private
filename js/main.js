@@ -1,4 +1,5 @@
 import { Game, defaults, slots, STEP } from './game.js';
+import { TouchControls, touchPlayers, touchEnabled } from './touch.js';
 import { Input, keyName, conflict } from './input.js';
 import { load, save, initial, blankRecord } from './storage.js';
 import { Renderer } from './render.js';
@@ -20,6 +21,7 @@ const stage = document.querySelector('#stage'),
 const settings = load('settings', initial);
 const audio = new AudioEngine(settings),
   input = new Input(settings);
+const touch = new TouchControls(document.querySelector('#pads'), input);
 const renderer = new Renderer(document.querySelector('#arena'), settings);
 const views = { ...screens, ...prefs, ...panels, fight: panels.playHud };
 let toastTimer,
@@ -81,6 +83,7 @@ const a = {
     if (push) this.stack.push(this.view);
     this.view = view;
     this.binding = null;
+    touch.clear();
     input.clear();
     accumulator = 0;
     document.querySelector('#toast').textContent = '';
@@ -94,7 +97,22 @@ const a = {
     this.render();
   },
   render() {
+    const scroll = stage.dataset.view === this.view ? ui.firstElementChild?.scrollTop : 0;
+    stage.dataset.view = this.view;
+    this.mobile = mobileLayout();
+    stage.classList.toggle('mobile', this.mobile);
+    stage.classList.toggle('largeHud', settings.large);
+    this.touchPlayers = touchPlayers(settings, this.view === 'fight' ? this.game.fighters : this.players);
+    touch.show(this.view === 'fight' ? this.touchPlayers : []);
     ui.innerHTML = views[this.view](this);
+    if (scroll) ui.firstElementChild.scrollTop = scroll;
+    this.hud = this.mobile && this.view === 'fight' ? panels.scoreboard(ui, this.game) : null;
+    this.hud?.();
+    if (renderer.mobile !== !!this.hud || (this.mobile && this.view === 'home')) {
+      renderer.singlePad = this.touchPlayers.length === 1;
+      renderer.mobile = !!this.hud;
+      renderer.resize();
+    }
     this.portraits = [...ui.querySelectorAll('[data-portrait]')].map((el) => {
       const id = Number(el.dataset.portrait);
       const p = this.view === 'results' ? this.game.fighters.find((f) => f.id === id) : this.players[id];
@@ -170,11 +188,19 @@ const a = {
     navigate(this, action);
   },
 };
+function mobileLayout() {
+  return innerWidth < 960 || innerHeight < 540 || innerWidth < innerHeight || touchEnabled(settings);
+}
 function resize() {
+  touch.clear();
+  if (a.mobile !== undefined && a.mobile !== mobileLayout()) a.render();
   stage.style.setProperty('--scale', Math.min(innerWidth / 1600, innerHeight / 900));
   renderer.resize();
 }
 window.addEventListener('resize', resize);
+new ResizeObserver(() => {
+  if (renderer.mobile) renderer.resize();
+}).observe(renderer.canvas);
 document.addEventListener('fullscreenchange', () => a.render());
 function pause() {
   if (a.view === 'fight' && !a.game.finished) a.show('pause');
@@ -190,6 +216,7 @@ document.addEventListener('visibilitychange', () => {
   } else if (audio.ctx) audio.unlock();
 });
 window.addEventListener('pointerdown', () => audio.unlock());
+window.addEventListener('pointerup', () => audio.unlock());
 ui.addEventListener('pointerover', (e) => {
   const el = e.target.closest('button');
   if (el && !el.contains(e.relatedTarget)) audio.play('hover');
@@ -317,6 +344,7 @@ function frame(now) {
       if (g.scale && g.stop <= 0) renderer.fx.tick(STEP * g.scale);
     }
     renderer.draw(g, dt);
+    a.hud?.();
     if (g.finished && !g.outro) finish(a);
   } else if (g && a.view !== 'results') {
     renderer.draw(g, 0);
