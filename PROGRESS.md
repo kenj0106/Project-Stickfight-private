@@ -24,3 +24,8 @@
 - Verified the game over a GitHub Pages style subdirectory. Tested persistence, local input, map voting, menus, every training map, pause, chaos, results and 100 restarts with Chromium. Corrected preview transforms, admin sizing and a hit event collision that suppressed impact effects and tutorial progress. All seven tutorial steps passed using keyboard input.
 - Preserved ammunition in thrown or replaced weapons, added constrained launch reactions, weapon-specific pickup effects and additional percussion, synth and impact layers. Fast/slow modifiers use the same fixed physics step.
 - Added an offline HTML packager. Browser policy blocked direct file navigation. Verified the generated document using Playwright with networking disabled instead.
+
+## Release verification and delivery
+- Integrated the new upstream README commit from the access-test branch into the game branch. Replaced its description prompt with play, controls, deployment and development instructions. Preserved the original connection test.
+- Completed 50 simulation tests, 60 seeded chaos sessions, browser and offline tests. Two 20-second chaotic four-bot headless samples averaged 59.9 and 59.6 FPS. See docs/QA.md for measurements and limits.
+- Added guides for Chaos mode, all weapons, Pages publication and asset licenses. The portable edition is reproducible with `npm run offline`. Publishing Pages remains an owner decision.
